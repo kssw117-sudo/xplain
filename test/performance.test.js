@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {performanceFindings} from '../lib/performance.js';
+import {scan} from '../lib/scan.js';
+const page=(body,extra={})=>({status:200,headers:{'content-type':'text/html'},body,ttfb:120,elapsed:150,bytes:1000,...extra});
+const by=(p,id)=>performanceFindings(p).find(x=>x.id===id);
+test('alt presence includes decorative images and ignores comments and script contents',()=>{const p=page('<html lang="en"><!-- <img src=x> --><script>const s="<img src=x>"</script><img alt="" src=x><img src=y>');assert.match(by(p,'a11y-alt').evidence,/2 img elements; 1 without/);assert.equal(by(p,'a11y-alt').severity,'warning');});
+test('dimensions and language hints',()=>{const p=page('<html lang=en><img alt="A > B" width=120 height=80>');assert.equal(by(p,'perf-image-dimensions').severity,'ok');assert.equal(by(p,'a11y-lang').severity,'ok');assert.equal(by(page('<html><img width=0 height=80>'),'perf-image-dimensions').severity,'warning');});
+test('classic scripts and viewport restrictions',()=>{const p=page('<meta name=viewport content="width=device-width, user-scalable=no"><script src=a.js></script><script src=b.js defer></script><script src=c.js type=module></script>');assert.match(by(p,'perf-scripts').evidence,/1 of 2/);assert.equal(by(p,'a11y-zoom').severity,'warning');});
+test('latency and size thresholds, browser metrics remain unknown',()=>{const p=page('<html>',{ttfb:900,bytes:300000});assert.equal(by(p,'perf-response').severity,'warning');assert.equal(by(p,'perf-html-size').severity,'warning');assert.equal(by(p,'perf-browser').severity,'unknown');});
+test('failed, encoded or non-HTML responses are not marked as accessible',()=>{for(const p of [page('',{status:404}),page('',{headers:{'content-type':'application/json'}}),page('',{headers:{'content-type':'text/html','content-encoding':'gzip'}})]){assert.equal(by(p,'perf-static').severity,'unknown');assert.equal(by(p,'a11y-alt'),undefined);}});
+test('performance evidence is included in real scan response contract',async()=>{const fetcher=async url=>({...page('<html lang=en><img src=x>'),url,chain:[{url,status:200}],...(url.endsWith('.txt')||url.endsWith('.xml')?{status:404,body:''}:{})});const r=await scan('https://example.com/',{fetcher});assert.equal(r.findings.find(f=>f.id==='a11y-alt').severity,'warning');assert.equal(r.findings.find(f=>f.id==='perf-browser').severity,'unknown');});
