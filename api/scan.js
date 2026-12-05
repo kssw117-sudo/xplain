@@ -1,0 +1,2 @@
+import {scan} from '../lib/scan.js';
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).json({error:'POST required'});try{const body=typeof req.body==='string'?JSON.parse(req.body):req.body;if(typeof body?.url!=='string'||body.url.length>2048)return res.status(400).json({error:'A public URL is required.'});return res.status(200).json(await scan(body.url))}catch(e){return res.status(400).json({error:String(e.message||'Scan failed').slice(0,300)})}}
