@@ -1,0 +1,13 @@
+{
+  "name": "xplain",
+  "version": "0.12.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/local-server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
