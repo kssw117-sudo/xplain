@@ -1,14 +1,14 @@
 # XPlain — The truth is in the files.
-Prototype v0.12 by Plainwork Studio. No external packages required. Run `npm start` on Node 20+ and open http://127.0.0.1:3000. Run `npm test` for parser and URL/IP tests.
+Prototype v0.13 by Plainwork Studio. No external packages required. Run `npm start` on Node 20+ and open http://127.0.0.1:3000. Run `npm test` for parser and URL/IP tests.
 
 ## Included
 Responsive interface, interactive system layers, labelled sample case, live bounded HTTP scanner, evidence cards, local browser history, JSON export. EN/RU switches main interface text; diagnostic outputs and several workspace labels remain English. Static HTML/CSS/JS chosen for dependency-free preview. The separate standalone preview works offline with sample data only.
 
 ## Live scanner
-Public IPv4 HTTP(S), verified TLS on HTTPS, redirect chain, basic HTML metadata, canonical, noindex, viewport, default robots and sitemap paths, up to three same-origin internal links. It does not verify mobile rendering, actual Google indexing, DNS record inventory, certificate expiry, sitemap XML validity or full site crawl. Lightweight HTML extraction is not a full HTML parser. All failures must be interpreted in context. Requests have DNS and response limits, pinned public IPv4 and redirect revalidation. Local server has basic per-IP and concurrency limits.
+Public IPv4 HTTP(S), verified TLS on HTTPS, redirect chain, basic HTML metadata, canonical, noindex, viewport, default robots and sitemap paths, bounded same-origin HTML discovery (up to 12 attempts including entry, depth 2), certificate metadata when available, and observed timings. It does not verify mobile rendering, actual Google indexing, full DNS record inventory, strict sitemap XML validity or full site crawl. Lightweight HTML extraction is not a full HTML parser. All failures must be interpreted in context. Requests have DNS and response limits, pinned public IPv4 and redirect revalidation. Local server has basic per-IP and concurrency limits.
 
 ## Deployment
-Import as a new Vercel project, framework preset Other, no build command, output directory root/default. API functions included. **Do not deploy as an unrestricted public service yet:** production distributed rate limiting, scan quotas, abuse protection, further SSRF/security review and live network tests are needed. Local server binds loopback only. Vercel functions are a scaffold, not a production security boundary.
+Import as a new Vercel project, framework preset Other, no build command, output directory public. API functions included. **Do not deploy as an unrestricted public service yet:** production distributed rate limiting, scan quotas, abuse protection, further SSRF/security review and live network tests are needed. Local server binds loopback only. Vercel functions are a scaffold, not a production security boundary.
 
 ## Not implemented
 Paid Connected Investigation, OAuth, licensing/billing, GitHub/Vercel/Search Console access, AI model calls, automated repairs, continuous monitoring, performance/accessibility browser checks. These are explicitly labelled or disabled. No credentials required for preview; no model API requests or external account changes occur. No trademark clearance completed.
@@ -39,3 +39,15 @@ Limitations: IPv6-only hosts are unsupported; no full crawl, full XML validation
 
 ## v0.12.1 — deployment hotfix
 Static frontend lives in `public/`; Vercel API functions remain in `api/`. Local-only HTTP server moved to `scripts/local-server.js`. Use Framework Preset Other, no build command, Output Directory public, repository root as Root Directory. Delete the old root server.js and moved root assets when replacing the previous revision. No React migration in this hotfix.
+
+## v0.13 — bounded deep scan and failure library
+Preserves the working v0.12.1 static deployment structure and the approved frontend byte-for-byte. React/Vite migration is deferred to avoid changing the verified deployment during diagnostic engine development. New modules: `lib/crawl.js` and `lib/failure-library.js`.
+
+- Up to 12 page attempts including the initial page, depth 2, parallel batches of up to 3 additional requests. The 44-second network scan budget still applies. Additional redirect hops, robots and sitemap requests are separate from the page count.
+- Additional crawling stays on the final origin, skips query URLs, common assets and several action paths; robots filtering is conservative, not a complete RFC implementation. If robots policy is unavailable or declares a crawl delay, skip additional crawling. Initial user-requested URL and discovery of robots/sitemap are separate from this additional-page policy.
+- Existing evidence cards display link results, scan coverage, duplicate title/description signals, missing metadata and noindex findings. Case JSON includes crawl page records and deterministic investigation codes XP-001 (domain identity conflict) and XP-002 (sitemap/noindex conflict). No Google indexing assertion or automated repair. Metadata parsing is lightweight, comparisons are sampled, and very long metadata values are truncated. JavaScript-rendered links, full sitemap traversal and authenticated pages are not scanned.
+- 12 automated tests, including mocked network fixtures. No live Internet or Vercel validation in this release; distributed rate limiting and security review remain required before public access. No credentials or additional services required. The standalone preview is unchanged and uses sample data only.
+
+## v0.14 — Performance Lab (static screening)
+
+Adds `lib/performance.js` to the existing scan response. Findings are displayed in Evidence and included in JSON exports. Checks apply to the entry page only: final request header latency (800 ms screening threshold), received response size (250 kB threshold), missing image alt attributes, image dimension hints, document language, potentially parser-blocking classic scripts, and explicit user zoom restrictions. No additional outbound requests or dependencies. Thresholds are heuristics, not formal pass/fail standards. HTML parsing is lightweight; browser rendering, accessibility conformance and Core Web Vitals are not measured. The browser finding explicitly stays unknown. Existing static frontend and Vercel configuration are unchanged. Local server now serves both gallery images added in v0.13.2. Run `npm test` (18 tests). Live Vercel validation remains required.
