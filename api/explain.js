@@ -1,15 +1,25 @@
 import { LIMITS, BudgetError, redisConfig, reserveBudget } from '../lib/ai-budget.js';
 import { authorized, prepare, explainCase, countInput, IntelligenceError } from '../lib/intelligence.js';
+import { login, normalizeCode, validSession } from '../lib/ai-session.js';
 import { randomUUID } from 'node:crypto';
 export function createHandler({env=process.env,fetcher=fetch,now=Date.now,logger=console.info}={}) {
  let active=false, last=-Infinity;
  return async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='POST')return res.status(405).json({error:'POST required'});
-  const {ANTHROPIC_API_KEY:key,XPLAIN_MODEL:model,XPLAIN_AI_ACCESS_TOKEN:token}=env;
-  if(!key||!model||!token||token.length<24)return res.status(503).json({error:'Private AI beta is not configured.'});
-  if(!authorized(req.headers?.authorization,token))return res.status(401).json({error:'Valid private beta access code required.'});
-  let input;try{input=prepare(typeof req.body==='string'?JSON.parse(req.body):req.body)}catch{return res.status(400).json({error:'Invalid case or question.'})}
+  const {ANTHROPIC_API_KEY:key,XPLAIN_MODEL:model,XPLAIN_AI_ACCESS_TOKEN:rawToken}=env;
+  const token=normalizeCode(rawToken);
+  if(!key||!model||!token||token.length<8||token.length>256)return res.status(503).json({error:'Private AI beta is not configured.'});
+  let body;try{body=typeof req.body==='string'?JSON.parse(req.body):req.body}catch{return res.status(400).json({error:'Invalid request.'})}
+  if(body?.action==='login'){
+   try{const session=await login(body.code,{env,key,expected:token,fetcher,now});
+    if(!session){logger('[XPlain]',JSON.stringify({event:'AUTH_CODE_MISMATCH'}));return res.status(401).json({error:'Access code does not match.',code:'AUTH_CODE_MISMATCH'});}
+    logger('[XPlain]',JSON.stringify({event:'AUTH_LOGIN_OK'}));return res.status(200).json({session});
+   }catch(e){return res.status(e instanceof BudgetError?e.status:503).json({error:e instanceof BudgetError?e.message:'Access verification unavailable.'});}
+  }
+  const header=req.headers?.authorization;
+  if(!validSession(header,key,token,now())&&!authorized(header,token))return res.status(401).json({error:'Unlock XPlain Intelligence to continue.',code:header?'AUTH_SESSION_INVALID':'AUTH_HEADER_MISSING'});
+  let input;try{input=prepare(body)}catch{return res.status(400).json({error:'Invalid case or question.'})}
   if(model!==LIMITS.model)return res.status(503).json({error:'AI budget supports only Claude Sonnet 4.6.'});
   if(active||now()-last<10000)return res.status(429).json({error:'Please retry later.'});
   const id=randomUUID(), started=now();
