@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {issueSession,validSession,TTL,LOGIN_SCRIPT} from '../lib/ai-session.js';import {createHandler} from '../api/explain.js';
 const now=Date.UTC(2026,11,6),code='83417026',key='mock-api-key';
-const env={ANTHROPIC_API_KEY:key,XPLAIN_MODEL:'claude-sonnet-4-6',XPLAIN_AI_ACCESS_TOKEN:code,KV_REST_API_URL:'https://redis.example',KV_REST_API_TOKEN:'mock'};
+const env={ANTHROPIC_API_KEY:key,XPLAIN_MODEL:'claude-sonnet-4-6',ACCESS_CODE:code,KV_REST_API_URL:'https://redis.example',KV_REST_API_TOKEN:'mock'};
 const body={question:'Why?',case:{demo:false,findings:[{title:'HTTP',evidence:'200',severity:'ok'}]}};
 const output={observations:[{text:'HTTP 200',refs:['E1']}],hypotheses:[],nextSteps:[],limitations:[{text:'Limited evidence',refs:[]}]};
 const reply=data=>({ok:true,status:200,json:async()=>data});
