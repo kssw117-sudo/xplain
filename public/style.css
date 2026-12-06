@@ -48,3 +48,14 @@ body.legal-page{background:#e3e8e3;color:#263a31;color-scheme:light}.legal-wrap{
 @keyframes xp-welcome-in{from{opacity:0}to{opacity:1}}@keyframes xp-welcome-rise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}@media(max-width:600px){.product-access{padding:17px;gap:14px}.access-actions{width:100%}.welcome-card{padding:32px 24px}.access-form input{width:100%}}@media(prefers-reduced-motion:reduce){.xp-welcome,.welcome-card,.quota-track i{animation:none;transition:none}}
 
 .buy-panel [hidden]{display:none!important}
+
+/* Evidence lens — decorative hero overlay, never intercepts gallery controls. */
+.photo-stage .xp-evidence-lens{position:absolute;left:0;top:0;width:clamp(92px,16%,154px);aspect-ratio:1;z-index:3;pointer-events:none;animation:xp-lens-trace 13s ease-in-out infinite;transform:translate(22%,24%);filter:drop-shadow(0 5px 8px #09140f88)}
+.xp-evidence-lens svg{position:relative;z-index:1;display:block;width:100%;height:100%;overflow:visible}
+.xp-evidence-lens .xp-lens-glass{position:absolute;z-index:0;left:8.75%;top:8.75%;width:63.75%;height:63.75%;border-radius:50%;background:radial-gradient(circle at 28% 22%,#e1efe32b,#c8e2d107 65%,#101a1733);backdrop-filter:brightness(1.42) contrast(1.14) saturate(1.12)}
+.photo-stage .xp-lens-label{position:absolute;top:48px;right:18px;z-index:3;color:#e6c5b0;font:8px/1.4 monospace;letter-spacing:.13em;pointer-events:none;text-shadow:0 1px 4px #000}
+@keyframes xp-lens-trace{0%,100%{left:13%;top:19%;transform:rotate(-9deg)}25%{left:54%;top:15%;transform:rotate(5deg)}50%{left:62%;top:39%;transform:rotate(-3deg)}75%{left:27%;top:43%;transform:rotate(7deg)}}
+#status.xp-scan-active::before{content:'';display:inline-block;vertical-align:-.1em;width:11px;height:11px;margin-right:12px;border:2px solid #d5a58d;border-radius:50%;box-shadow:2px 2px 0 -1px #263b31;animation:xp-lens-pulse 1.3s ease-in-out infinite}
+@keyframes xp-lens-pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+@media(max-width:550px){.photo-stage .xp-evidence-lens{width:clamp(80px,22%,110px)}.photo-stage .xp-lens-label{right:12px;top:42px;font-size:7px}}
+@media(prefers-reduced-motion:reduce){.photo-stage .xp-evidence-lens{animation:none;left:55%;top:23%;transform:none}#status.xp-scan-active::before{animation:none}}
