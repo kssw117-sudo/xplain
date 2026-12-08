@@ -1,4 +1,3 @@
-
 {
   "functions": {
     "api/scan.js": {
@@ -6,6 +5,9 @@
     },
     "api/explain.js": {
       "maxDuration": 60
+    },
+    "api/github.js": {
+      "maxDuration": 30
     }
   },
   "framework": null,
