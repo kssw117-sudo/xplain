@@ -97,3 +97,6 @@ One shared product code is delivered to all authorized users. It can be forwarde
 
 ### v0.18 public Deep Code Investigation
 Select Deep code investigation or Configuration snapshot in the existing GitHub panel. Deep mode reads a pinned public tree, samples up to eight files (80 KB per file), reports heuristic code signals with file/line references, counts test/workflow/lockfile paths, and lists up to five recent commit IDs. No code execution, raw source transfer to Claude, private repository access, advisory database or diff analysis. Existing Redis quota and beta switch apply. Scope is always reported; heuristic findings require verification. The dossier remains browser-local.
+
+## v0.18.1
+Contextual lexical signals and inline GitHub AI analysis. Context summaries are derived without transferring raw source. INFO is descriptive, WARNING is a candidate for manual review. No AST, data-flow or advisory database analysis yet.
