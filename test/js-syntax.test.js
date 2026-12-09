@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {inspectJavaScript} from '../lib/js-syntax.js';import {inspectSource} from '../lib/github-deep.js';
+test('actual syntax distinguishes code from strings and comments',()=>{const code='const text="eval(input)";\n// eval(input)\nfunction run(input){eval(input)}';const r=inspectSource('api/run.js',code).find(x=>x.id==='dynamic-evaluation');assert.equal(r.location,'api/run.js:3');assert.equal(r.method,'syntax tree');});
+test('multi-line catches detected from AST and populated handlers excluded',()=>{const r=inspectJavaScript('try { run() } catch (e) {\n}\ntry{run()}catch(e){throw e}');assert.deepEqual([...r.hits.get('empty-catch')],[1]);assert.equal(r.stats.tries,2);});
+test('unsupported JSX cannot be misrepresented as parsed',()=>{assert.equal(inspectJavaScript('const X = <div/>'),null);});

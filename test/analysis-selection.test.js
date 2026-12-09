@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {selectEvidence} from '../lib/analysis-selection.js';
+test('focused selection preserves original evidence identifiers and scope',()=>{const fs=[{ref:'E1',title:'Unrelated information',severity:'info',evidence:'a'.repeat(600)},{ref:'E2',title:'Security boundary',severity:'info',evidence:'x'},{ref:'E3',title:'Coverage and limitations',severity:'info',evidence:'x'}];const s=selectEvidence(fs,'security',300);assert.deepEqual(s.findings.map(x=>x.ref),['E2','E3']);assert.equal(s.selection.total,3);});
