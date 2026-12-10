@@ -19,3 +19,12 @@ test('provider HTTP error is distinguishable and body never exposed',async()=>{c
 test('token count error blocks paid request',async()=>{const {res,calls,logs}=await run(()=>assert.fail(),reply({},401));assert.equal(res.data.code,'TOKEN_COUNT_HTTP_401');assert.equal(calls.length,1);assert.equal(logs.at(-1).reserved,false)});
 test('reservation failure blocks paid request',async()=>{const {res,calls,logs}=await run(()=>assert.fail(),reply({input_tokens:300}),reply({result:0}));assert.equal(res.code,429);assert.equal(res.data.code,'REDIS_RESERVATION_BLOCKED');assert.equal(calls.length,2);assert.equal(logs.at(-1).reserved,false)});
 test('generation timeout yields explicit code',async()=>{const {res,calls}=await run(()=>{throw new DOMException('secret detail','TimeoutError')});assert.equal(res.data.code,'GENERATION_TIMEOUT');assert.equal(calls.length,3);assert.ok(!res.data.error.includes('secret detail'))});
+
+test('oversized guided selection is reduced before the single paid reservation and generation',async()=>{
+ const calls=[];let countCalls=0,usedRefs=[];const res={setHeader(){},status(n){this.code=n;return this},json(x){this.data=x;return x}};
+ const findings=Array.from({length:25},(_,i)=>({title:i===0?'Coverage and limitations':'Evidence '+i,severity:i===1?'warning':'info',assessment:i===1?'risk':'context',evidence:'x'.repeat(430)}));
+ const payload={question:'Explain selected facts',focus:'complete',case:{demo:false,findings}};
+ const current=Date.UTC(2026,11,6);
+ await createHandler({env,now:()=>current,logger:()=>{},fetcher:async(url,o)=>{calls.push(url);if(url.endsWith('count_tokens')){countCalls++;return reply({input_tokens:countCalls===1?4100:1200});}if(url.includes('redis.example'))return reply({result:1});const input=JSON.parse(JSON.parse(o.body).messages[0].content);usedRefs=input.findings.map(x=>x.ref);return reply({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify({...output,observations:[{text:'Observed fact',refs:[usedRefs[0]]}]})}]});}})({method:'POST',headers:{authorization:'Bearer '+issueSession(key,token,current)},body:payload},res);
+ assert.equal(res.code,200);assert.equal(countCalls,2);assert.equal(calls.filter(x=>x.includes('redis.example')).length,1);assert.equal(calls.filter(x=>x.endsWith('/messages')).length,1);assert.ok(usedRefs.includes('E2'));assert.equal(res.data.selection.included,usedRefs.length);assert.equal(res.data.selection.total,25);
+});
