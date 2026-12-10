@@ -7,7 +7,7 @@
       "maxDuration": 60
     },
     "api/github.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "framework": null,
