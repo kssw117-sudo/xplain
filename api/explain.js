@@ -39,7 +39,7 @@ export function createHandler({env=process.env,fetcher=fetch,now=Date.now,logger
   try{
    log('AUTHORIZATION_OK');
    const config=redisConfig(env);
-   stage='TOKEN_COUNT';await countInput(input,{key,model,fetcher,log});
+   stage='TOKEN_COUNT';try{await countInput(input,{key,model,fetcher,log});}catch(e){if(!(e instanceof BudgetError)||e.status!==413||!input.selection)throw e;const reduced=prepare(body,{selectionBudget:3600});if(reduced.findings.length>=input.findings.length)throw e;input=reduced;log('TOKEN_COUNT_REDUCED',{selected:input.findings.length});await countInput(input,{key,model,fetcher,log});}
    stage='REDIS_RESERVATION';await reserveBudget(config,{fetcher,now});reserved=true;log('REDIS_RESERVATION_OK',{reservedMicrodollars:LIMITS.reserve});
    stage='GENERATION';const result=await explainCase(input,{key,model,fetcher,log});
    log('COMPLETE');return res.status(200).json(result);
