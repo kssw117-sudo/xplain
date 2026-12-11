@@ -11,7 +11,22 @@
     {title:'Classified', root:36, mode:[0,3,7,11], melody:[0,3,10,7,12,15,7,11], tempo:2.1, color:.14},
     {title:'Beyond the Surface', root:41, mode:[0,5,7,10], melody:[0,12,10,17,7,5,19,12], tempo:2.4, color:.30},
     {title:'Unknown Origin', root:33, mode:[0,3,8,10], melody:[0,8,15,12,3,10,20,8], tempo:1.95, color:.18},
-    {title:'The Last Evidence', root:43, mode:[0,3,7,12], melody:[0,7,15,12,10,19,3,7], tempo:2.25, color:.25}
+    {title:'The Last Evidence', root:43, mode:[0,3,7,12], melody:[0,7,15,12,10,19,3,7], tempo:2.25, color:.25},
+    {title:'Dead Channel', root:35, mode:[0,3,6,10], melody:[0,6,13,10,3,18,6,15], tempo:2.65, color:0.12},
+    {title:'Residual Memory', root:40, mode:[0,3,7,14], melody:[7,14,19,15,12,3,7,17], tempo:2.3, color:0.26},
+    {title:'The Quiet Archive', root:37, mode:[0,5,7,12], melody:[0,5,12,19,14,7,17,5], tempo:2.8, color:0.20},
+    {title:'Black Box', root:34, mode:[0,3,7,11], melody:[0,11,7,15,2,14,10,3], tempo:1.75, color:0.13},
+    {title:'Echo Protocol', root:42, mode:[0,3,7,10], melody:[0,12,7,19,15,10,17,3], tempo:1.65, color:0.24},
+    {title:'No Witness', root:32, mode:[0,3,8,11], melody:[0,3,11,20,8,15,12,7], tempo:2.55, color:0.10},
+    {title:'Parallel Trace', root:39, mode:[0,2,7,9], melody:[2,7,14,21,9,16,12,7], tempo:1.7, color:0.29},
+    {title:'Encrypted Silence', root:36, mode:[0,5,8,10], melody:[0,8,17,10,5,12,20,15], tempo:2.7, color:0.16},
+    {title:'Cold Transmission', root:44, mode:[0,3,6,9], melody:[0,9,15,18,6,12,3,21], tempo:2.0, color:0.19},
+    {title:'Midnight Relay', root:38, mode:[0,3,7,9], melody:[3,12,17,9,7,15,21,0], tempo:1.55, color:0.28},
+    {title:'The Hidden Layer', root:41, mode:[0,3,8,12], melody:[0,8,12,20,15,3,10,17], tempo:2.45, color:0.21},
+    {title:'Signal from Nowhere', root:33, mode:[0,2,7,10], melody:[0,14,7,22,10,17,2,12], tempo:2.85, color:0.18},
+    {title:'After the Incident', root:40, mode:[0,3,7,11], melody:[7,11,15,19,12,7,3,0], tempo:2.5, color:0.23},
+    {title:'Through the Static', root:37, mode:[0,3,6,12], melody:[0,6,12,18,15,9,3,10], tempo:1.9, color:0.17},
+    {title:'Case Unresolved', root:43, mode:[0,5,7,14], melody:[0,7,14,19,17,12,5,2], tempo:2.6, color:0.25}
   ];
   const DURATION=144;
   const icons={play:'<path d="M6 3l12 9-12 9z" fill="currentColor" stroke="none"/>',pause:'<path d="M9 4v16M15 4v16" stroke-width="2.5"/>',prev:'<path d="M6 5v14m12-14-10 7 10 7z"/>',next:'<path d="M18 5v14M6 5l10 7-10 7z"/>',volume:'<path d="M3 9v6h4l5 4V5L7 9H3zm13-1a6 6 0 010 8m3-11a10 10 0 010 14"/>'};
