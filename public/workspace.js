@@ -14,6 +14,6 @@
  function save(storage,cases,selected,view,url){try{storage.setItem(CASES,JSON.stringify(cases.slice(0,MAX_CASES)));storage.setItem(WORKSPACE,JSON.stringify({selected:selected?.demo?null:selected?.archiveId||null,view:views.has(view)?view:'overview',url:String(url||'').slice(0,2048)}));return true;}catch{return false;}}
  function newCase(c){return {...c,archiveId:id(),analyses:[],draftQuestion:''};}
  function record(c,question,answer,created=new Date().toISOString()){c.analyses=[{question,answer,created},...(c.analyses||[])].slice(0,MAX_ANALYSES);c.draftQuestion=question;return c;}
- function evidence(c){return {demo:c.demo,url:c.url,finalUrl:c.finalUrl,findings:c.findings};}
+ function evidence(c){return {demo:c.demo,url:c.url,finalUrl:c.finalUrl,findings:c.findings,...(c.github?{github:{engine:c.github.engine||null,mode:c.github.mode||'surface'}}:{})};}
  root.XPlainWorkspace={CASES,WORKSPACE,MAX_CASES,MAX_ANALYSES,load,save,newCase,record,evidence};
 })(globalThis);
