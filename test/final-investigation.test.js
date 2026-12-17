@@ -29,9 +29,10 @@ test('selected evidence refs are retained through the paid response and invalid-
  for(const [ranking,mode] of [[['E2'],'ai-ranked'],[['E1'],'evidence-fallback']]){
   const result=await explainCase(input,{key:'mock',model:'mock',fetcher:async()=>({ok:true,json:async()=>({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify({priority:ranking})}]})})});
   assert.equal(result.reportMode,mode);
-  assert.ok(result.sections[0].items[0].refs.includes('E2'));
-  assert.ok(!result.answer.includes('E1 —'));
-  assert.match(result.answer,/omitted records are not interpreted/);
+  assert.ok(result.sections[0].items.some(x=>x.refs.includes('E2')));
+  assert.ok(result.answer.includes('E1 —'));
+  assert.equal(result.diagnostics.length,3);
+  assert.match(result.answer,/All retained records are explained locally/);
  }
 });
 test('local report prioritizes the selected goal without hiding other risks or using AI',()=>{
