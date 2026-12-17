@@ -4,23 +4,28 @@
 'use strict';
 const statuses=new Set(['issue','risk','protected','expected','inconclusive','context']);
 const clip=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const isRepositoryFinding=f=>/^gh-/.test(f?.id||'')||/^GitHub\s*\//i.test(f?.title||'');
+const isRepositoryCase=c=>Boolean(c?.github||(Array.isArray(c?.findings)&&c.findings.some(isRepositoryFinding)));
 function assessment(f){
  if(statuses.has(f?.assessment))return f.assessment;
- if(/^gh-/.test(f?.id||'')||/^GitHub\s*\//i.test(f?.title||''))return ['warning','error','unknown'].includes(f?.severity)?'inconclusive':'context';
+ if(isRepositoryFinding(f))return ['warning','error','unknown'].includes(f?.severity)?'inconclusive':'context';
  return ['error','warning'].includes(f?.severity)?'risk':f?.severity==='unknown'?'inconclusive':'context';
 }
-function records(findings,{legacy=false}={}){
+function records(findings,{legacy=false,preserveRefs=false}={}){
  return (Array.isArray(findings)?findings:[]).slice(0,80).map((f,i)=>{
-  const ref=/^E[1-9]\d*$/.test(f?.ref||'')?f.ref:'E'+(i+1);
+  const ref=preserveRefs&&/^E[1-9]\d*$/.test(f?.ref||'')?f.ref:'E'+(i+1);
   let a=assessment(f);
-  if(legacy&&(/^gh-/.test(f?.id||'')||/^GitHub\s*\//i.test(f?.title||''))&&['risk','issue','protected'].includes(a))a='inconclusive';
-  const locations=Array.isArray(f?.locations)?f.locations.filter(x=>typeof x.path==='string'&&/^[\w./@-]{1,150}$/.test(x.path)&&!x.path.split('/').some(p=>p==='.'||p==='..'||!p)&&Number.isSafeInteger(x.line)&&x.line>0).slice(0,4):[];
+  if(legacy&&isRepositoryFinding(f)&&['risk','issue','protected'].includes(a))a='inconclusive';
+  const locations=Array.isArray(f?.locations)?f.locations.filter(x=>x&&typeof x.path==='string'&&/^[\w./@-]{1,150}$/.test(x.path)&&!x.path.split('/').some(p=>p==='.'||p==='..'||!p)&&Number.isSafeInteger(x.line)&&x.line>0).slice(0,4):[];
   return {ref,title:clip(f?.title,200),assessment:a,evidence:clip(f?.evidence,1800),action:clip(f?.action,500),impact:clip(f?.impact,450),verification:clip(f?.verification,450),locations,check:clip(f?.check,60)};
  });
 }
+const focusPatterns={security:/security|credential|injection|html|cors|dynamic|environment|authorization|access|control/i,architecture:/architecture|module|configuration|syntax|package|dependenc|relationship|static entry/i,reliability:/error|catch|timeout|network|test|performance|control|payment|LLM|provider/i,seo:/canonical|redirect|robots|sitemap|search index|SEO|metadata/i};
+function matchesFocus(f,focus){return Boolean(Object.hasOwn(focusPatterns,focus)&&focusPatterns[focus].test((f?.title||'')+' '+(f?.check||'')));}
+function focusPriority(findings,focus){return records(findings).filter(f=>matchesFocus(f,focus)).map(f=>f.ref);}
 const groupRank={issue:0,risk:1,protected:2,expected:3,context:4,inconclusive:5};
-function compose(findings,{priority=[],legacy=false,mode='evidence-only',selection=null}={}){
- const original=records(findings,{legacy});
+function compose(findings,{priority=[],legacy=false,mode='evidence-only',selection=null,preserveRefs=false}={}){
+ const original=records(findings,{legacy,preserveRefs});
  const index=new Map(priority.map((ref,i)=>[ref,i]));
  const ordered=[...original].sort((a,b)=>groupRank[a.assessment]-groupRank[b.assessment]||(index.get(a.ref)??999)-(index.get(b.ref)??999));
  const actionable=ordered.filter(f=>['issue','risk'].includes(f.assessment));
@@ -53,5 +58,5 @@ function validateRanking(raw,findings){
  if(!obj||typeof obj!=='object'||Array.isArray(obj)||Object.keys(obj).length!==1||!Array.isArray(obj.priority)||obj.priority.length===0||obj.priority.length>12||new Set(obj.priority).size!==obj.priority.length||obj.priority.some(ref=>typeof ref!=='string'||!allowed.has(ref)))throw Error('Invalid evidence ranking');
  return obj.priority;
 }
-root.XPlainEvidenceReport=Object.freeze({records,assessment,compose,validateRanking});
+root.XPlainEvidenceReport=Object.freeze({records,assessment,isRepositoryFinding,isRepositoryCase,matchesFocus,focusPriority,compose,validateRanking});
 })(globalThis);
