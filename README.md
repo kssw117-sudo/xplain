@@ -148,3 +148,14 @@ Install the full archive over the v0.20.0 repository, preserving paths. Keep exi
 - Local Signal commit 7f7d7401a7a4a4e1f50e2ffd23f9cab223c8823b: 5/7 previously, 7/7 now, including the 133,267-byte App.jsx.
 - Review Reply commit f87ca5f91ab012ca85066f0547a29f4a04fdedb2: 6/8 previously, 8/8 now, including the 106,804-byte App.jsx.
 No supported defect/risk was identified by the bounded checks in these offline snapshots; unresolved evidence and unavailable advisory/runtime checks do NOT establish security or production correctness. No project source from the other repositories is included in this archive. The standalone preview is a labelled demo; opening it does not connect to GitHub or Claude.
+
+## v0.21.1 — GitHub Investigation reliability and final regression pass
+
+Replace the full repository archive in one upload. Existing Vercel variables, Redis budget keys, all quotas, legal pages, design, photographs, layout, navigation, animations, Frequencies and the other products' functionality remain unchanged. The two updated frontend logic assets use cache key 0211; no visual styles changed.
+
+- Evidence IDs now always match the case's archive indexes even if a submitted record contains a stale/duplicate ID. After bounded AI selection, references retain their original archive indexes in both the accepted ranking and deterministic fallback. The local report and verdict share the same legacy/unknown classifications.
+- The selected built-in goal prioritizes relevant records among equally severe findings, including the local no-model report; other supported findings remain in the full case. The custom free-text question remains AI prioritization only; the no-AI report is a general evidence review, not free-text model interpretation. Regenerating a report with a different goal no longer silently reopens the previously saved report for another goal.
+- Root-level browser JavaScript and React JSX are eligible for concrete static data-path checks rather than relying on a directory convention. Literal short-circuit/unreachable branches and shadowed named-expression identifiers are not promoted into supported findings.
+- Deep collection rejects symlink paths, invalid base64, byte-count mismatches and invalid UTF-8. If GitHub does not explicitly mark its tree complete, it is treated as incomplete. Cases with no parsed sources are labelled incomplete, not a clean verdict.
+- Recollect the repository to apply the improved checks; existing saved case evidence is retained, not rewritten. The bounded analyzer cannot guarantee runtime, security, full repository or deployment correctness. No automatic source repairs and no live provider calls in the test suite.
+- Regression suite includes 134 automated tests (123 existing plus 11 dedicated edge-case regressions).
