@@ -1,8 +1,8 @@
 # XPlain — The truth is in the files.
-Prototype v0.13 by Plainwork Studio. No external packages required. Run `npm start` on Node 20+ and open http://127.0.0.1:3000. Run `npm test` for parser and URL/IP tests.
+XPlain v0.22.0 by Plainwork Studio (historical release notes below). No external packages required. Run `npm start` on Node 20+ and open http://127.0.0.1:3000. Run `npm test` for parser and URL/IP tests.
 
 ## Included
-Responsive interface, interactive system layers, labelled sample case, live bounded HTTP scanner, evidence cards, local browser history, JSON export. EN/RU switches main interface text; diagnostic outputs and several workspace labels remain English. Static HTML/CSS/JS chosen for dependency-free preview. The separate standalone preview works offline with sample data only.
+Responsive interface, interactive system layers, labelled sample case, live bounded HTTP scanner, evidence cards, local browser history, JSON export. The language selector supports 20 built-in locales, including deterministic findings, guided workflow, reports, dossier, access messages, and legal pages. Diagnostic JSON and references remain canonical. Static HTML/CSS/JS chosen for dependency-free preview. The separate standalone preview works offline with sample data only.
 
 ## Live scanner
 Public IPv4 HTTP(S), verified TLS on HTTPS, redirect chain, basic HTML metadata, canonical, noindex, viewport, default robots and sitemap paths, bounded same-origin HTML discovery (up to 12 attempts including entry, depth 2), certificate metadata when available, and observed timings. It does not verify mobile rendering, actual Google indexing, full DNS record inventory, strict sitemap XML validity or full site crawl. Lightweight HTML extraction is not a full HTML parser. All failures must be interpreted in context. Requests have DNS and response limits, pinned public IPv4 and redirect revalidation. Local server has basic per-IP and concurrency limits.
@@ -159,3 +159,11 @@ Replace the full repository archive in one upload. Existing Vercel variables, Re
 - Deep collection rejects symlink paths, invalid base64, byte-count mismatches and invalid UTF-8. If GitHub does not explicitly mark its tree complete, it is treated as incomplete. Cases with no parsed sources are labelled incomplete, not a clean verdict.
 - Recollect the repository to apply the improved checks; existing saved case evidence is retained, not rewritten. The bounded analyzer cannot guarantee runtime, security, full repository or deployment correctness. No automatic source repairs and no live provider calls in the test suite.
 - Regression suite includes 134 automated tests (123 existing plus 11 dedicated edge-case regressions).
+
+## v0.22.0 — Built-in localization
+- Language selector: English, Russian, Arabic, Persian, Spanish, French, German, Italian, Portuguese, Turkish, Chinese (simplified), Hindi, Japanese, Swedish, Norwegian, Danish, Finnish, Ukrainian, Belarusian and Greek. Arabic and Persian use RTL text direction.
+- 998 catalog entries per translated language; bundled in public/i18n-data.js. Russian and supplemental terms were reviewed and translated directly; other initial static catalogs were machine-assisted and verified for matching keys and placeholders, not professionally proofread in every locale.
+- Static UI and deterministic case evidence/report statements are localized at display time. Saved case JSON, filenames, URLs, line numbers, evidence IDs, collector assessment, and scoring are unchanged. Switch back to English to inspect canonical statements. Existing website AI analyses containing arbitrary prose retain the original generated text; newly requested AI analyses receive the selected output language in the same existing model request. Repository AI ranking stays evidence-only. No translation API or additional model request is made at runtime.
+- Archived technical JSON export remains original data, not a translated document.
+- To update the catalog, edit localization/ru.tsv and matching language JSON dictionaries and run python3 scripts/build-localization.py; the committed bundle is already built and Vercel does not require a build step.
+- npm test: 139 passing tests, including localization catalog parity, placeholders, the sample report, locale allowlisting and simulated DOM switching. The executable Chromium was unavailable in the current environment, so full visual/live-browser regression could not be completed.
