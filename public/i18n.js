@@ -10,7 +10,7 @@ const compiled=new Map();
 function catalog(code){
  if(compiled.has(code))return compiled.get(code);
  const map=new Map(),upper=new Map(),templates=[],fragments=[];
- for(const [raw,translated] of Object.entries(data[code]||{})){
+ for(const [raw,translated] of Object.entries(code==='ru'?{...(data[code]||{}),...(root.XPlainDiagnosticTranslations||{})}:data[code]||{})){
   if(typeof translated!=='string'||!translated.trim())continue;
   const src=norm(raw);if(!src)continue;
   if(/\{\{\d+\}\}/.test(src)){
